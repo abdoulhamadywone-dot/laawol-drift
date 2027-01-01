@@ -1,0 +1,24 @@
+name: Publier
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ .github/workflows/publier.yml ]
+permissions:
+  contents: write
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          git clone --depth 1 --branch laawol https://github.com/abdoulhamadywone-dot/diagnostic-music /tmp/p
+          (cd /tmp/p && sha256sum -c SHA256.txt)
+          V=$(cat /tmp/p/VERSION)
+          cp /tmp/p/README.md . && cp -r /tmp/p/images .
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md images && git diff --cached --quiet || (git commit -m "Laawol Drift $V" && git push)
+          gh release create laawol-v$V /tmp/p/Laawol-Drift-$V-Windows-Setup.exe --target main --title "Laawol Drift $V" --notes-file /tmp/p/NOTES.md
