@@ -1,0 +1,21 @@
+name: Publish
+on:
+  push:
+    branches: [ main ]
+    paths: [ .github/workflows/publish.yml ]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --depth 1 --branch laawol https://github.com/abdoulhamadywone-dot/diagnostic-music /tmp/p
+          (cd /tmp/p && sha256sum -c SHA256.txt && echo "eaa734b94868808e0d2221a29a9179e0f70595b789e8cd68afa6c5fcffb4b9d7  Laawol-Drift-1.0.0-Windows-Setup.exe" | sha256sum -c)
+          cp /tmp/p/README.md . && cp -r /tmp/p/images .
+          git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md images && git commit -m "Presentation" && git push
+          gh release create laawol-v1.0.0 /tmp/p/Laawol-Drift-1.0.0-Windows-Setup.exe --target main --title "Laawol Drift 1.0.0" --notes-file /tmp/p/NOTES.md
